@@ -1,6 +1,6 @@
 // Holt die Zinsreihen der Deutschen Bundesbank und schreibt docs/daten/zinsen.json.
 // Bricht ab, wenn die Daten unplausibel, älter als erlaubt oder älter als die vorhandene Fassung sind.
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { zuAlt, HOECHSTALTER_MONATE } from "../docs/rechnen.js";
 import { lies } from "./csv.mjs";
 
@@ -25,6 +25,7 @@ for (const [name, r] of Object.entries(REIHEN)) {
   reihen[name] = { titel: r.titel, reihe: `BBIM1.${r.id}`, stand, zins, verlauf: werte };
 }
 const gleich = alt && JSON.stringify(alt.reihen) === JSON.stringify(reihen);
+await mkdir(new URL(".", ziel), { recursive: true });
 if (!gleich) await writeFile(ziel, JSON.stringify({
   quelle: "Deutsche Bundesbank, MFI-Zinsstatistik, Effektivzinssätze Neugeschäft Wohnungsbaukredite",
   url: "https://www.bundesbank.de/de/statistiken/geld-und-kapitalmaerkte/zinssaetze-und-renditen/wohnungsbaukredite-an-private-haushalte-hypothekarkredite-auf-wohngrundstuecke-615036",
