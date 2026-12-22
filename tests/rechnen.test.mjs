@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { laufzeit, rate, forward, monateBis, kuendbarAb, zuAlt } from "../docs/rechnen.js";
+import { laufzeit, rate, forward, monateBis, kuendbarAb, monateBisAusstieg, schuldVorher, betrag, prozentwert, monatAus, zuAlt } from "../docs/rechnen.js";
 import { lies } from "../werkzeug/csv.mjs";
 
 test("Rate und Laufzeit passen zueinander", () => {
@@ -29,4 +29,26 @@ test("Fristen und Alter", () => {
 test("liest deutsche und englische CSV", () => {
   assert.deepEqual(lies('"";BBIM1;FLAGS\n2026-09;3,95;\n2026-10;4,01;'), [["2026-09", 3.95], ["2026-10", 4.01]]);
   assert.deepEqual(lies("2026-10,4.01,"), [["2026-10", 4.01]]);
+});
+test("liest Beträge und Prozentwerte in beiden Schreibweisen", () => {
+  for (const [t, w] of [["200.000", 200000], ["1.250,50", 1250.5], ["1.250.000", 1250000], ["900", 900], ["1200.50", 1200.5]]) assert.equal(betrag(t), w, t);
+  for (const [t, w] of [["0.025", 0.025], ["3.875", 3.875], ["3,875", 3.875], ["1.5", 1.5], ["4", 4]]) assert.equal(prozentwert(t), w, t);
+  assert.ok(Number.isNaN(prozentwert(" ")) && Number.isNaN(betrag("")));
+});
+test("liest Monate aus Auswahl und Textfeld", () => {
+  for (const t of ["2028-12", "12.2028", "12/2028", " 12 . 2028 ", "31.12.2028"]) assert.equal(monatAus(t), "2028-12", t);
+  assert.equal(monatAus("3.2017"), "2017-03");
+  for (const t of ["", "13.2028", "0.2028", "12.28", "2028", "Dezember"]) assert.equal(monatAus(t), "", t);
+});
+test("Ausstieg nach § 489 BGB frühestens nach der Kündigungsfrist", () => {
+  const heute = new Date(2026, 11, 22);
+  assert.equal(monateBisAusstieg("2010-01", heute), 6);
+  assert.equal(monateBisAusstieg("2016-12", heute), 6);
+  assert.equal(monateBisAusstieg("2017-08", heute), 14);
+});
+test("frühere Schuld führt mit gleicher Rate zur späteren", () => {
+  let s = schuldVorher(200000, 4.5, 1300, 54);
+  for (let k = 0; k < 54; k++) s = s * (1 + 4.5 / 1200) - 1300;
+  assert.ok(Math.abs(s - 200000) < 1e-6);
+  assert.equal(schuldVorher(1000, 0, 100, 3), 1300);
 });

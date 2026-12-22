@@ -15,6 +15,7 @@ export function rate(schuld, zins, n) {
 }
 
 export const AUFSCHLAG = 0.02;   // Prozentpunkte je Monat Vorlauf, marktüblich 0,01 bis 0,03
+export const HOECHSTAUFSCHLAG = 0.1; // darüber liegt sicher ein Tippfehler vor
 export const FREI = 12;          // Monate ohne Aufschlag (je nach Anbieter)
 export const MAX_VORLAUF = 66;
 
@@ -33,6 +34,36 @@ export function kuendbarAb(empfang) {
   const [j, m] = empfang.split("-").map(Number);
   const d = new Date(j + 10, m - 1 + 6, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+// Monate bis zum frühesten Ausstieg nach § 489 BGB, von heute an mindestens die Kündigungsfrist.
+export const KUENDIGUNGSFRIST = 6;
+export const monateBisAusstieg = (empfang, heute = new Date()) => Math.max(KUENDIGUNGSFRIST, monateBis(kuendbarAb(empfang), heute));
+
+// Schuld einige Monate früher, wenn sie bei gleicher Rate am Ende "schuld" beträgt.
+export function schuldVorher(schuld, zins, rate, monate) {
+  const i = monatszins(zins), q = Math.pow(1 + i, -monate);
+  return i === 0 ? schuld + rate * monate : schuld * q + (rate * (1 - q)) / i;
+}
+
+// Deutsche und englische Schreibweise. Beträge: "200.000" sind zweihunderttausend. Prozentwerte: "3.875" ist 3,875.
+const ohneLeer = text => text.replace(/\s/g, "");
+const deutsch = t => Number(t.replace(/\./g, "").replace(",", "."));
+export function betrag(text) {
+  const t = ohneLeer(text);
+  return t === "" ? NaN : /,|\.\d{3}(\D|$)/.test(t) ? deutsch(t) : Number(t);
+}
+export function prozentwert(text) {
+  const t = ohneLeer(text);
+  return t === "" ? NaN : t.includes(",") ? deutsch(t) : Number(t);
+}
+
+// Monat als "JJJJ-MM". Firefox und Safari am Computer zeigen statt der Monatsauswahl ein Textfeld,
+// daher auch "12.2028", "12/2028" und "31.12.2028". Leer, wenn nicht lesbar.
+export function monatAus(text) {
+  const t = ohneLeer(text), iso = t.match(/^(\d{4})-(\d{1,2})$/), de = t.match(/^(?:\d{1,2}[./-])?(\d{1,2})[./-](\d{4})$/);
+  const [j, m] = iso ? [iso[1], iso[2]] : de ? [de[2], de[1]] : ["", ""];
+  return +j >= 1900 && +m >= 1 && +m <= 12 ? `${j}-${m.padStart(2, "0")}` : "";
 }
 
 export const HOECHSTALTER_MONATE = 6;
