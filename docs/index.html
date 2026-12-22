@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Was kostet mich die Anschlussfinanzierung?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1>Was kostet mich die Anschlussfinanzierung?</h1>
+  <p>Vier Angaben, sofort Ihre neue Monatsrate. Ohne Anmeldung, nichts verlässt Ihr Gerät.</p>
+</header>
+<div class="spalten">
+<form id="form" autocomplete="off" novalidate>
+  <h2>Ihr Kredit</h2>
+  <p class="hinweis">Beispielwerte, bitte durch Ihre ersetzen.</p>
+  <div class="gruppe">
+    <label>Restschuld am Ende der Zinsbindung <span><input id="schuld" inputmode="decimal" value="200.000"> €</span></label>
+    <label>Heutige Monatsrate <span><input id="altrate" inputmode="decimal" value="900"> €</span></label>
+    <label>Heutiger Sollzins <span><input id="altzins" inputmode="decimal" value="1,5"> %</span></label>
+    <label>Zinsbindung endet <input id="ende" type="month"></label>
+  </div>
+  <h2>Neuer Zins</h2>
+  <div class="segment" role="radiogroup" aria-label="Neue Zinsbindung">
+    <label><input type="radio" name="bindung" value="bis10" checked><span>bis 10 Jahre</span></label>
+    <label><input type="radio" name="bindung" value="ueber10"><span>über 10 Jahre</span></label>
+  </div>
+  <div class="gruppe">
+    <label>Zins heute <span><input id="neuzins" inputmode="decimal" aria-describedby="stand"> %</span></label>
+  </div>
+  <p class="hinweis" id="stand"></p>
+  <details>
+    <summary>Weitere Angaben</summary>
+    <div class="gruppe">
+      <label>Kredit vollständig ausgezahlt <input id="empfang" type="month"></label>
+      <label>Forward-Aufschlag je Monat <span><input id="aufschlag" inputmode="decimal" value="0,02"> Pkt.</span></label>
+    </div>
+  </details>
+</form>
+<section id="ergebnis" aria-live="polite"></section>
+</div>
+<details class="methodik">
+  <summary>So wird gerechnet</summary>
+  <p>Die neue Rate ist so bemessen, dass Sie zum selben Zeitpunkt schuldenfrei sind wie bei Ihren heutigen Konditionen. Der Zins wird monatlich verrechnet. Sondertilgungen, Gebühren und Zinsänderungen nach der neuen Bindung sind nicht berücksichtigt.</p>
+  <p>Voreingestellt ist der Durchschnitt aller neuen Wohnungsbaukredite in Deutschland (Effektivzins). Ihr Angebot kann abweichen, je nach Bonität und Beleihung. Geben Sie es oben ein.</p>
+  <p>Forward-Darlehen: Aufschlag je Monat Vorlauf nach den ersten zwölf Monaten, üblich sind 0,01 bis 0,03 Punkte (<a href="https://www.baufi24.de/forward-darlehen" rel="noopener">Baufi24</a>). Kündigungsrecht nach zehn Jahren: <a href="https://www.gesetze-im-internet.de/bgb/__489.html" rel="noopener">§ 489 BGB</a>.</p>
+  <p id="quelle"></p>
+  <p>Eine Schätzung, keine Beratung und kein Angebot.</p>
+</details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
