@@ -4,7 +4,7 @@ on:
     - cron: "23 6 * * *"
   push:
     branches: [main]
-    paths: ["werkzeug/**", ".github/workflows/**"]
+    paths: ["docs/**", "werkzeug/**", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,6 +20,12 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.mjs
+      # Ein Push baut GitHub Pages nicht zuverlässig neu, daher nach bestandenen Tests selbst anstoßen.
+      - name: Seite neu bauen
+        if: github.event_name != 'schedule'
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: node werkzeug/laden.mjs
       - run: |
           git config user.name "github-actions[bot]"
