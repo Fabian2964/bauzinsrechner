@@ -7,27 +7,26 @@ on:
     paths: ["docs/**", "werkzeug/**", ".github/workflows/**"]
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
+  contents: read
 concurrency:
   group: aktualisieren
 jobs:
   zinsen:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      seite: ${{ steps.seite.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - run: node --test tests/*.test.mjs
-      # Ein Push baut GitHub Pages nicht zuverlässig neu, daher nach bestandenen Tests selbst anstoßen.
-      - name: Seite neu bauen
-        if: github.event_name != 'schedule'
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds"
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - id: tests
+        run: node --test tests/*.test.mjs
       - run: node werkzeug/laden.mjs
-      - run: |
+      - id: daten
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/daten
@@ -35,7 +34,24 @@ jobs:
           git commit -qm "Zinsen aktualisiert"
           git pull -q --rebase
           git push
-          # Commits des Ablaufs stoßen GitHub Pages nicht von selbst an.
-          gh api -X POST "repos/${{ github.repository }}/pages/builds"
-        env:
-          GH_TOKEN: ${{ github.token }}
+          echo "neu=ja" >> "$GITHUB_OUTPUT"
+      # Nach bestandenen Tests auch dann veröffentlichen, wenn die Bundesbank gerade nicht erreichbar ist.
+      # Der tägliche Lauf veröffentlicht nur bei neuen Zinsen.
+      - id: seite
+        if: ${{ !cancelled() && steps.tests.outcome == 'success' && (github.event_name != 'schedule' || steps.daten.outputs.neu == 'ja') }}
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+  veroeffentlichen:
+    needs: zinsen
+    if: ${{ !cancelled() && needs.zinsen.outputs.seite == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
