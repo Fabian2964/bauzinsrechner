@@ -7,22 +7,53 @@
 <title>Was kostet mich die Anschlussfinanzierung?</title>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="gefuehrt">
 <main>
 <header>
   <h1>Was kostet mich die Anschlussfinanzierung?</h1>
   <p>Vier Angaben, sofort Ihre neue Monatsrate. Ohne Anmeldung, nichts verlässt Ihr Gerät.</p>
 </header>
+<a id="leiste" href="#ergebnis" hidden></a>
 <div class="spalten">
-<form id="form" autocomplete="off" novalidate>
-  <h2>Ihr Kredit</h2>
-  <p class="hinweis">Beispielwerte, bitte durch Ihre ersetzen.</p>
-  <div class="gruppe">
-    <label>Restschuld am Ende der Zinsbindung <span><input id="schuld" inputmode="decimal" value="200.000"> €</span></label>
-    <label>Heutige Monatsrate <span><input id="altrate" inputmode="decimal" value="900"> €</span></label>
-    <label>Heutiger Sollzins <span><input id="altzins" inputmode="decimal" value="1,5"> %</span></label>
-    <label>Zinsbindung endet <input id="ende" type="month"></label>
+<form id="form" autocomplete="off" novalidate data-schritt="1">
+  <p class="hinweis nur-gefuehrt" id="fortschritt">Schritt 1 von 3</p>
+  <h2 class="nur-alles">Ihr Kredit</h2>
+  <div class="schritt" role="group" aria-labelledby="frage1">
+    <h2 class="frage" id="frage1">Wie hoch ist Ihre Restschuld?</h2>
+    <div class="segment" role="radiogroup" aria-label="Stand der Restschuld">
+      <label><input type="radio" name="schuldstand" value="ende" checked><span>bei Ablauf</span></label>
+      <label><input type="radio" name="schuldstand" value="heute"><span>heute</span></label>
+    </div>
+    <div class="gruppe">
+      <label>Restschuld <span><input id="schuld" inputmode="decimal" placeholder="z. B. 200.000" aria-describedby="hilfe1 fehler-schuld"> €</span></label>
+    </div>
+    <p class="fehler" id="fehler-schuld" hidden></p>
+    <p class="hinweis" id="hilfe1">„Bei Ablauf“ meint das Ende der Zinsbindung, der Betrag steht oft im Tilgungsplan. Kennen Sie nur den heutigen Stand, wählen Sie „heute“, wir rechnen ihn hoch.</p>
   </div>
+  <div class="schritt" role="group" aria-labelledby="frage2" hidden>
+    <h2 class="frage" id="frage2">Was zahlen Sie heute?</h2>
+    <div class="gruppe">
+      <label>Heutige Monatsrate <span><input id="altrate" inputmode="decimal" placeholder="z. B. 900" aria-describedby="hilfe2 fehler-altrate"> €</span></label>
+      <label>Heutiger Sollzins <span><input id="altzins" inputmode="decimal" placeholder="z. B. 1,5" aria-describedby="hilfe2 fehler-altzins"> %</span></label>
+    </div>
+    <p class="fehler" id="fehler-altrate" hidden></p>
+    <p class="fehler" id="fehler-altzins" hidden></p>
+    <p class="hinweis" id="hilfe2">Beides steht im Kreditvertrag. Rate mit Zins und Tilgung, ohne Nebenkosten.</p>
+  </div>
+  <div class="schritt" role="group" aria-labelledby="frage3" hidden>
+    <h2 class="frage" id="frage3">Wann endet Ihre Zinsbindung?</h2>
+    <div class="gruppe">
+      <label>Zinsbindung endet <input id="ende" type="month" aria-describedby="hilfe3 fehler-ende"></label>
+    </div>
+    <p class="fehler" id="fehler-ende" hidden></p>
+    <p class="hinweis" id="hilfe3">Monat und Jahr genügen. Das Datum steht im Kreditvertrag.</p>
+  </div>
+  <div class="knoepfe nur-gefuehrt">
+    <button type="button" id="zurueck" hidden>Zurück</button>
+    <button type="submit" id="weiter">Weiter</button>
+    <button type="button" id="alles">Alles auf einmal eingeben</button>
+  </div>
+  <div class="nur-alles">
   <h2>Neuer Zins</h2>
   <div class="segment" role="radiogroup" aria-label="Neue Zinsbindung">
     <label><input type="radio" name="bindung" value="bis10" checked><span>bis 10 Jahre</span></label>
@@ -39,8 +70,9 @@
       <label>Forward-Aufschlag je Monat <span><input id="aufschlag" inputmode="decimal" value="0,02"> Pkt.</span></label>
     </div>
   </details>
+  </div>
 </form>
-<section id="ergebnis" aria-live="polite"></section>
+<section id="ergebnis" class="nur-alles" aria-label="Ergebnis" aria-live="polite" tabindex="-1"></section>
 </div>
 <details class="methodik">
   <summary>So wird gerechnet</summary>

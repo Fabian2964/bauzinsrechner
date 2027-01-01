@@ -46,15 +46,20 @@ export function schuldVorher(schuld, zins, rate, monate) {
   return i === 0 ? schuld + rate * monate : schuld * q + (rate * (1 - q)) / i;
 }
 
+// Schuld nach einigen Monaten mit gleicher Rate. Null oder weniger heißt abbezahlt.
+export const schuldNachher = (schuld, zins, rate, monate) => schuldVorher(schuld, zins, rate, -monate);
+
 // Deutsche und englische Schreibweise. Beträge: "200.000" sind zweihunderttausend. Prozentwerte: "3.875" ist 3,875.
+// Mitgetippte Einheiten wie "200000 €" oder "3,9 %" stören nicht.
 const ohneLeer = text => text.replace(/\s/g, "");
+export const ohneEinheit = text => ohneLeer(text).replace(/(€|euro?|%|prozent)$/i, "");
 const deutsch = t => Number(t.replace(/\./g, "").replace(",", "."));
 export function betrag(text) {
-  const t = ohneLeer(text);
+  const t = ohneEinheit(text);
   return t === "" ? NaN : /,|\.\d{3}(\D|$)/.test(t) ? deutsch(t) : Number(t);
 }
 export function prozentwert(text) {
-  const t = ohneLeer(text);
+  const t = ohneEinheit(text);
   return t === "" ? NaN : t.includes(",") ? deutsch(t) : Number(t);
 }
 
