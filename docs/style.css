@@ -16,7 +16,7 @@ header p,.hinweis{color:var(--grau)}
 .gruppe>label>span{white-space:nowrap;margin-left:auto}
 .gruppe>label>input{margin-left:auto}
 input:not([type=radio]){font:inherit;color:var(--blau);background:none;border:0;text-align:right;min-height:44px;border-radius:6px}
-input[inputmode]{width:6.5em}
+input[inputmode]{width:7.5em}
 input[type=month]{width:11em;max-width:100%}
 input:focus-visible,summary:focus-visible,a:focus-visible,.segment input:focus-visible+span{outline:3px solid var(--blau);outline-offset:1px}
 .segment{display:flex;background:var(--feld);border-radius:10px;padding:2px;margin-bottom:8px}
@@ -36,3 +36,21 @@ a{color:var(--blau)}
 .mehr{color:var(--rot);font-weight:600}
 .weniger{color:var(--gruen);font-weight:600}
 .zeile strong{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+.gefuehrt .nur-alles,.gefuehrt #leiste,body:not(.gefuehrt) .nur-gefuehrt,body:not(.gefuehrt) .frage{display:none}
+.gefuehrt .spalten{display:block;max-width:480px;margin:0 auto}
+.schritt+.schritt{margin-top:16px}
+.frage{font-size:22px;text-transform:none;color:var(--text);margin:4px 16px 16px}
+.fehler{color:var(--rot);font-size:15px;margin:8px 16px}
+input[inputmode]::placeholder{color:var(--grau);opacity:1}
+#ergebnis{scroll-margin-top:-56px}
+#ergebnis:focus{outline:none}
+.knoepfe{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+button{font:inherit;min-height:48px;padding:8px 16px;border:0;border-radius:12px;background:var(--feld);color:var(--text);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blau);outline-offset:2px}
+#weiter{flex:1;background:#0066cc;color:#fff;font-weight:600}
+#alles{flex-basis:100%;background:none;color:var(--blau)}
+#leiste{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;min-height:48px;margin:8px 0;padding:8px 16px;background:var(--karte);border:1px solid var(--linie);border-radius:12px;color:var(--text);text-decoration:none;font-variant-numeric:tabular-nums}
+#leiste.verdeckt{visibility:hidden}
+@media (min-width:760px){#leiste{display:none}}

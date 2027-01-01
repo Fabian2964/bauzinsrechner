@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { laufzeit, rate, forward, monateBis, kuendbarAb, monateBisAusstieg, schuldVorher, betrag, prozentwert, monatAus, zuAlt } from "../docs/rechnen.js";
+import { laufzeit, rate, forward, monateBis, kuendbarAb, monateBisAusstieg, schuldVorher, schuldNachher, betrag, prozentwert, monatAus, zuAlt } from "../docs/rechnen.js";
 import { lies } from "../werkzeug/csv.mjs";
 
 test("Rate und Laufzeit passen zueinander", () => {
@@ -33,6 +33,9 @@ test("liest deutsche und englische CSV", () => {
 test("liest Beträge und Prozentwerte in beiden Schreibweisen", () => {
   for (const [t, w] of [["200.000", 200000], ["1.250,50", 1250.5], ["1.250.000", 1250000], ["900", 900], ["1200.50", 1200.5]]) assert.equal(betrag(t), w, t);
   for (const [t, w] of [["0.025", 0.025], ["3.875", 3.875], ["3,875", 3.875], ["1.5", 1.5], ["4", 4]]) assert.equal(prozentwert(t), w, t);
+  for (const [t, w] of [["200000 €", 200000], ["1.250,50 EUR", 1250.5], ["900 Euro", 900]]) assert.equal(betrag(t), w, t);
+  for (const [t, w] of [["3,9 %", 3.9], ["4%", 4], ["1,5 Prozent", 1.5]]) assert.equal(prozentwert(t), w, t);
+  assert.ok(Number.isNaN(betrag("€")) && Number.isNaN(betrag("abc")));
   assert.ok(Number.isNaN(prozentwert(" ")) && Number.isNaN(betrag("")));
 });
 test("liest Monate aus Auswahl und Textfeld", () => {
@@ -51,4 +54,11 @@ test("frühere Schuld führt mit gleicher Rate zur späteren", () => {
   for (let k = 0; k < 54; k++) s = s * (1 + 4.5 / 1200) - 1300;
   assert.ok(Math.abs(s - 200000) < 1e-6);
   assert.equal(schuldVorher(1000, 0, 100, 3), 1300);
+});
+test("Restschuld von heute auf das Ende der Zinsbindung hochgerechnet", () => {
+  let s = 200000;
+  for (let k = 0; k < 24; k++) s = s * (1 + 1.5 / 1200) - 900;
+  assert.ok(Math.abs(schuldNachher(200000, 1.5, 900, 24) - s) < 1e-6);
+  assert.equal(schuldNachher(200000, 1.5, 900, 0), 200000);
+  assert.equal(schuldNachher(1000, 0, 100, 12), -200);
 });
